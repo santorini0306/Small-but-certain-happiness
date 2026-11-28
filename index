@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="소소하지만 확실한 하루" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <title>소소하지만 확실한 하루</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Identity Services (OAuth 2.0 for Google Drive API) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            haru: {
+              bg: '#FAF8F5',
+              card: '#FFFFFF',
+              ink: '#1E242B',
+              muted: '#64748B',
+              warm: '#EA580C',
+              warmSoft: '#FFF7ED',
+              sage: '#0D9488',
+              sageSoft: '#F0FDFA',
+              line: '#E7E2DA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #EFECE6;
+      color: #1E242B;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes gentlePop {
+      0% { transform: scale(0.96); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: gentlePop 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#EFECE6]">
+
+  <!-- ===================================================================== -->
+  <!-- 1. INITIAL VIEW MODE SELECTION OVERLAY (MOBILE vs IPAD MINI)          -->
+  <!-- ===================================================================== -->
+  <div id="modeSelectOverlay" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-[680px] bg-[#FAF8F5] rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-orange-300 space-y-6 animate-pop">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-md text-2xl">
+          ☀️
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">소소하지만 확실한 하루</h2>
+        <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+          매일의 루틴·체중·운동·산책·감사를 기록하는 나만의 데일리 로그<br />
+          <span class="text-orange-700 font-bold">사용하실 기기 화면 버전을 선택해 주세요 (상단에서 언제든 변경 가능)</span>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Mobile Version Button -->
+        <button type="button" onclick="selectExplicitMode('mobile')"
+          class="group text-left bg-white hover:bg-orange-50/70 rounded-2xl p-5 border-2 border-slate-200 hover:border-orange-500 shadow-xs transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-3xl">📱</span>
+              <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] font-extrabold">세로 1단 · 하단 6탭</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-orange-700">모바일 버전</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              한 손 조작에 맞춘 컴팩트한 세로 화면과 화면 최하단에 고정된 6개 카테고리 바를 제공합니다.
+            </p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-orange-600">
+            <span>모바일 버전 시작</span>
+            <span>→</span>
+          </div>
+        </button>
+
+        <!-- iPad Mini Version Button -->
+        <button type="button" onclick="selectExplicitMode('ipad')"
+          class="group text-left bg-white hover:bg-teal-50/70 rounded-2xl p-5 border-2 border-slate-200 hover:border-teal-600 shadow-xs transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-3xl">📟</span>
+              <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold">좌측 메뉴 · 2단 분할</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-teal-700">아이패드 미니 버전</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              좌측 내비게이션과 넓은 2단 대시보드 레이아웃으로 입력폼과 월간 달력·그래프를 나란히 봅니다.
+            </p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-teal-700">
+            <span>아이패드 미니 시작</span>
+            <span>→</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN APP SHELL (SWITCHED BETWEEN MOBILE AND IPAD MINI)             -->
+  <!-- ===================================================================== -->
+  <div id="app" class="w-full max-w-[480px] min-h-screen bg-[#FAF8F5] shadow-2xl flex flex-col relative border-x border-[#E7E2DA]">
+
+    <!-- Fixed Top App Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E7E2DA] px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-xs shrink-0 text-base">
+          ☀️
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-tight text-slate-900 leading-tight truncate">소소하지만 확실한 하루</h1>
+          <p class="text-[10px] text-slate-500 font-medium truncate">매일의 작은 실천 &amp; 기록 로그</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher + Re-open Modal + Quick Drive Sync -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+          <button type="button" onclick="selectExplicitMode('mobile')" id="btnModeMobile"
+            class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition flex items-center gap-0.5">
+            <span>📱</span>
+            <span>모바일</span>
+          </button>
+          <button type="button" onclick="selectExplicitMode('ipad')" id="btnModeIpad"
+            class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition flex items-center gap-0.5">
+            <span>📟</span>
+            <span>아이패드</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="openModeSelectOverlay()" title="모드 선택창 열기"
+          class="px-2 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[10px] font-extrabold transition">
+          모드창
+        </button>
+
+        <button type="button" onclick="quickGoogleDriveSync()" id="headerDriveBtn" title="구글 드라이브 원클릭 저장"
+          class="px-2 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[10px] font-extrabold flex items-center gap-1 transition">
+          <span>☁️</span>
+          <span id="headerDriveStatus">저장</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Body Wrapper: Column on Mobile, Row on iPad Mini -->
+    <div id="appBodyWrapper" class="flex-1 flex flex-col min-h-0">
+
+      <!-- iPad Mini Left Sidebar Navigation (Only Visible in 'ipad' Mode) -->
+      <aside id="ipadSidebar" class="hidden w-52 shrink-0 bg-white border-r border-[#E7E2DA] p-3 flex-col justify-between sticky top-[53px] h-[calc(100vh-53px)]">
+        <div class="space-y-1.5">
+          <div class="px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-[11px] font-extrabold text-teal-800 flex items-center justify-between">
+            <span>📟 아이패드 미니 모드</span>
+            <span id="sidebarTodayBadge" class="text-teal-600">오늘</span>
+          </div>
+          <div class="space-y-1 pt-1" id="sidebarNavList"></div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-slate-700">☁️ Google Drive</span>
+            <span id="sidebarDriveDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          </div>
+          <p id="sidebarDriveText" class="text-[10px] text-slate-500 leading-snug">
+            설정 탭에서 Client ID 연결 후 원클릭 백업 가능
+          </p>
+          <button type="button" onclick="quickGoogleDriveSync()"
+            class="w-full py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition">
+            드라이브 지금 저장
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Scrollable Content Area -->
+      <main id="mainContent" class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-4">
+        <!-- Dynamic View Injected Here -->
+      </main>
+    </div>
+
+    <!-- Fixed Bottom Navigation Bar (Only Visible in 'mobile' Mode - 6 Categories) -->
+    <nav id="mobileBottomNav" class="fixed bottom-0 w-full max-w-[480px] z-40 bg-white/95 backdrop-blur-md border-t border-[#E7E2DA] px-1 py-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+      <div class="grid grid-cols-6 gap-0.5" id="bottomNav"></div>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MODAL & TOAST CONTAINER                                            -->
+  <!-- ===================================================================== -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalContainer" class="w-full max-w-[520px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-pop"></div>
+  </div>
+
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div class="bg-slate-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <span>✨</span>
+      <span id="toastMessage">알림</span>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. STORAGE KEYS & DOMAIN CONSTANTS
+ * ============================================================================
+ */
+const STORAGE_KEY = 'soso_haru_app_v1';
+const UI_MODE_KEY = 'soso_haru_ui_mode'; // 'mobile' | 'ipad'
+const GDRIVE_CFG_KEY = 'soso_haru_gdrive_cfg_v1';
+
+// 6 Fixed Categories with Pictograms
+const CATEGORIES = [
+  { id: 'routine', label: '루틴', emoji: '✅' },
+  { id: 'weight', label: '체중', emoji: '⚖️' },
+  { id: 'exercise', label: '운동', emoji: '🏋️' },
+  { id: 'walk', label: '산책', emoji: '🌿' },
+  { id: 'gratitude', label: '감사', emoji: '🙏' },
+  { id: 'settings', label: '설정', emoji: '⚙️' },
+];
+
+// Routine Types with Pictograms
+const ROUTINE_TYPES = [
+  { key: '체중', label: '체중', emoji: '⚖️', badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' },
+  { key: '운동', label: '운동', emoji: '💪', badgeClass: 'bg-orange-50 text-orange-700 border-orange-200' },
+  { key: '산책', label: '산책', emoji: '🚶', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  { key: '일상', label: '일상', emoji: '☀️', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+  { key: '업무', label: '업무', emoji: '💼', badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  { key: '특별', label: '특별', emoji: '✨', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200' },
+  { key: '기타', label: '기타', emoji: '📌', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' },
+];
+
+const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
+
+// 6 Exercise Items with Pictograms & Units
+const EXERCISE_FIELDS = [
+  { key: 'squat', label: '스쿼트', unit: '개', emoji: '🦵' },
+  { key: 'biceps', label: '덤벨(이두)', unit: '개', emoji: '💪' },
+  { key: 'triceps', label: '덤벨(삼두)', unit: '개', emoji: '🏋️' },
+  { key: 'back', label: '덤벨(등)', unit: '개', emoji: '🦾' },
+  { key: 'situp', label: '윗몸 일으키기', unit: '개', emoji: '🧘' },
+  { key: 'skating', label: '스케이팅', unit: '분', emoji: '⛸️' },
+];
+
+// 5 Walk Purposes with Pictograms
+const WALK_PURPOSES = [
+  { key: '커피', label: '커피', emoji: '☕', chipClass: 'bg-amber-100 text-amber-900 border-amber-300' },
+  { key: '식사', label: '식사', emoji: '🍽️', chipClass: 'bg-orange-100 text-orange-900 border-orange-300' },
+  { key: '경치', label: '경치', emoji: '🌄', chipClass: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+  { key: '구경', label: '구경', emoji: '👀', chipClass: 'bg-sky-100 text-sky-900 border-sky-300' },
+  { key: '생각', label: '생각', emoji: '💭', chipClass: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
+];
+
+// 30 Default Gratitude Presets
+const DEFAULT_GRATITUDE_PRESETS = [
+  '오늘도 건강하게 눈을 뜬 것에 감사',
+  '따뜻한 물 한 잔을 마실 수 있어 감사',
+  '제시간에 맞춰 식사할 수 있어 감사',
+  '맑은 하늘과 바람을 느낄 수 있어 감사',
+  '가족의 안부와 따뜻한 연락에 감사',
+  '오늘 내가 정한 작은 루틴을 지킨 것에 감사',
+  '집중해서 몰입할 수 있었던 시간에 감사',
+  '친절한 말 한마디와 미소에 감사',
+  '잠자리에 들 수 있는 편안한 공간에 감사',
+  '어제보다 조금 더 나아진 내 모습에 감사',
+  '맛있는 커피나 차를 즐긴 여유에 감사',
+  '걷고 움직일 수 있는 튼튼한 다리에 감사',
+  '새로운 아이디어나 영감이 떠오른 것에 감사',
+  '작은 실수에서도 배울 점을 찾은 것에 감사',
+  '오늘 하루 큰 사고 없이 무사함에 감사',
+  '응원해 주는 주변 사람들의 마음에 감사',
+  '잠시 멈춰 숨을 고를 수 있었던 틈에 감사',
+  '좋아하는 음악이나 책을 만날 수 있어 감사',
+  '깨끗하게 정돈된 책상과 공간에 감사',
+  '충분히 쉬고 회복할 수 있었던 시간에 감사',
+  '스스로를 다독이며 긍정적으로 생각한 것에 감사',
+  '계절의 변화를 오감으로 느낀 순간에 감사',
+  '필요한 물건과 도구가 잘 갖춰져 있어 감사',
+  '오늘 만난 좋은 인연과 대화에 감사',
+  '바쁜 와중에도 웃을 일이 있었던 것에 감사',
+  '내일을 기대하게 만드는 작은 설렘에 감사',
+  '도움을 주고받을 수 있는 관계에 감사',
+  '조용히 나만의 시간을 가질 수 있어 감사',
+  '오늘 하루를 성실히 살아낸 나 자신에게 감사',
+  '소소한 행복을 발견할 수 있는 마음에 감사',
+];
+
+/**
+ * ============================================================================
+ * 2. DATE HELPERS & APPLICATION STATE
+ * ============================================================================
+ */
+function getTodayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function shiftDateStr(dateStr, deltaDays) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + deltaDays);
+  const ny = dt.getFullYear();
+  const nm = String(dt.getMonth() + 1).padStart(2, '0');
+  const nd = String(dt.getDate()).padStart(2, '0');
+  return `${ny}-${nm}-${nd}`;
+}
+
+function getWeekdayFromDateStr(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay(); // 0(Sun) ~ 6(Sat)
+}
+
+function formatKoreanDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const wd = WEEKDAY_LABELS[new Date(y, m - 1, d).getDay()];
+  return `${y}년 ${m}월 ${d}일 (${wd})`;
+}
+
+let state = {
+  activeTab: 'routine', // 'routine' | 'weight' | 'exercise' | 'walk' | 'gratitude' | 'settings'
+  uiMode: 'mobile',   // 'mobile' | 'ipad' (explicitly chosen by user)
+  isIpadView: false,
+
+  // Active selected dates per feature
+  routineDate: getTodayStr(),
+  weightDate: getTodayStr(),
+  exerciseDate: getTodayStr(),
+  walkDate: getTodayStr(),
+  gratitudeDate: getTodayStr(),
+
+  // Calendar year/month for Weight, Exercise, Walk, Gratitude
+  weightCal: { year: new Date().getFullYear(), month: new Date().getMonth() },
+  exerciseCal: { year: new Date().getFullYear(), month: new Date().getMonth() },
+  walkCal: { year: new Date().getFullYear(), month: new Date().getMonth() },
+  gratitudeCal: { year: new Date().getFullYear(), month: new Date().getMonth() },
+
+  // Routine definition & completion data
+  // Each routine rule: { id, title, type, days: [0..6], activeFrom: 'YYYY-MM-DD', activeUntil: null | 'YYYY-MM-DD' }
+  routines: [],
+  // routineChecks: { 'YYYY-MM-DD': { [routineId]: boolean } }
+  routineChecks: {},
+
+  // New routine draft form
+  newRoutineForm: {
+    title: '',
+    type: '일상',
+    days: [1, 2, 3, 4, 5],
+  },
+
+  // Weight records: { 'YYYY-MM-DD': { weight: 65.40, lateNight: false, lackSleep: false, sick: false } }
+  weights: {},
+
+  // Exercise records: { 'YYYY-MM-DD': { squat: 30, biceps: 20, triceps: 20, back: 20, situp: 30, skating: 40 } }
+  exercises: {},
+
+  // Walk records: { 'YYYY-MM-DD': [ { id, purpose, place, memo } ] }
+  walks: {},
+  // Saved places per purpose (max 20 each): { 커피: [...], 식사: [...], 경치: [...], 구경: [...], 생각: [...] }
+  walkPlaces: {
+    '커피': [],
+    '식사': [],
+    '경치': [],
+    '구경': [],
+    '생각': [],
+  },
+  walkDraft: {
+    purpose: '커피',
+    place: '',
+    memo: '',
+    editingId: null,
+  },
+
+  // Gratitude records: { 'YYYY-MM-DD': [ '감사1', '감사2', '감사3' ] }
+  gratitudes: {},
+  gratitudePresets: [...DEFAULT_GRATITUDE_PRESETS],
+  activeGratitudeSlot: 0, // 0, 1, 2
+
+  // Google Drive API config & token state
+  gdrive: {
+    clientId: '',
+    accessToken: null,
+    tokenExpiry: 0,
+    fileId: '',
+    lastSyncedAt: '',
+    isSyncing: false,
+  },
+};
+
+function createInitialSampleData() {
+  const today = getTodayStr();
+  const dMinus1 = shiftDateStr(today, -1);
+  const dMinus2 = shiftDateStr(today, -2);
+  const dMinus3 = shiftDateStr(today, -3);
+  const dMinus5 = shiftDateStr(today, -5);
+
+  return {
+    routines: [
+      { id: 'rt_1', title: '공복 물 한 잔 마시기', type: '일상', days: [0, 1, 2, 3, 4, 5, 6], activeFrom: dMinus5, activeUntil: null },
+      { id: 'rt_2', title: '아침 체중 기록하기', type: '체중', days: [0, 1, 2, 3, 4, 5, 6], activeFrom: dMinus5, activeUntil: null },
+      { id: 'rt_3', title: '스쿼트 & 덤벨 루틴', type: '운동', days: [1, 2, 3, 4, 5, 6], activeFrom: dMinus5, activeUntil: null },
+      { id: 'rt_4', title: '30분 햇빛 산책하기', type: '산책', days: [0, 1, 2, 3, 4, 5, 6], activeFrom: dMinus5, activeUntil: null },
+      { id: 'rt_5', title: '핵심 업무 3가지 정리', type: '업무', days: [1, 2, 3, 4, 5], activeFrom: dMinus5, activeUntil: null },
+    ],
+    routineChecks: {
+      [dMinus2]: { rt_1: true, rt_2: true, rt_3: true, rt_4: true, rt_5: true },
+      [dMinus1]: { rt_1: true, rt_2: true, rt_3: true, rt_4: false, rt_5: true },
+      [today]: { rt_1: true, rt_2: true, rt_3: false, rt_4: false, rt_5: false },
+    },
+    weights: {
+      [dMinus3]: { weight: 68.40, lateNight: false, lackSleep: false, sick: false },
+      [dMinus2]: { weight: 68.85, lateNight: true, lackSleep: false, sick: false },
+      [dMinus1]: { weight: 68.60, lateNight: false, lackSleep: true, sick: false },
+      [today]: { weight: 68.15, lateNight: false, lackSleep: false, sick: false },
+    },
+    exercises: {
+      [dMinus2]: { squat: 50, biceps: 30, triceps: 25, back: 30, situp: 40, skating: 0 },
+      [dMinus1]: { squat: 0, biceps: 0, triceps: 0, back: 0, situp: 0, skating: 45 },
+      [today]: { squat: 40, biceps: 25, triceps: 20, back: 25, situp: 30, skating: 0 },
+    },
+    walks: {
+      [dMinus1]: [
+        { id: 'wk_1', purpose: '커피', place: '동네 로스터리 카페', memo: '아이스 아메리카노 테이크아웃' },
+      ],
+      [today]: [
+        { id: 'wk_2', purpose: '경치', place: '호수 수변공원 산책로', memo: '노을 보며 천천히 걷기' },
+      ],
+    },
+    walkPlaces: {
+      '커피': ['동네 로스터리 카페', '창가 뷰 브런치카페', '조용한 한옥찻집'],
+      '식사': ['단골 백반집', '수제 우동집'],
+      '경치': ['호수 수변공원 산책로', '남산 둘레길'],
+      '구경': ['동네 독립서점', '플리마켓 거리'],
+      '생각': ['강변 벤치', '도서관 정원'],
+    },
+    gratitudes: {
+      [dMinus1]: [
+        '오늘도 건강하게 눈을 뜬 것에 감사',
+        '따뜻한 커피 한 잔을 마실 수 있어 감사',
+        '오늘 하루를 성실히 살아낸 나 자신에게 감사',
+      ],
+      [today]: [
+        '오늘 내가 정한 작은 루틴을 지킨 것에 감사',
+        '맑은 하늘과 바람을 느낄 수 있어 감사',
+        '소소한 행복을 발견할 수 있는 마음에 감사',
+      ],
+    },
+    gratitudePresets: [...DEFAULT_GRATITUDE_PRESETS],
+  };
+}
+
+function loadState() {
+  try {
+    const savedMode = localStorage.getItem(UI_MODE_KEY);
+    if (savedMode === 'mobile' || savedMode === 'ipad') {
+      state.uiMode = savedMode;
+      state.isIpadView = (savedMode === 'ipad');
+    } else {
+      state.uiMode = 'mobile';
+      state.isIpadView = false;
+      setTimeout(() => openModeSelectOverlay(), 80);
+    }
+
+    const rawGdrive = localStorage.getItem(GDRIVE_CFG_KEY);
+    if (rawGdrive) {
+      const g = JSON.parse(rawGdrive);
+      state.gdrive.clientId = g.clientId || '';
+      state.gdrive.fileId = g.fileId || '';
+      state.gdrive.lastSyncedAt = g.lastSyncedAt || '';
+    }
+
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      applySnapshotData(JSON.parse(raw), false);
+    } else {
+      applySnapshotData(createInitialSampleData(), true);
+    }
+  } catch (e) {
+    console.error('Failed to load state:', e);
+    applySnapshotData(createInitialSampleData(), true);
+  }
+}
+
+function applySnapshotData(data, shouldSave = true) {
+  if (!data || typeof data !== 'object') return;
+  state.routines = Array.isArray(data.routines) ? data.routines : [];
+  state.routineChecks = (data.routineChecks && typeof data.routineChecks === 'object') ? data.routineChecks : {};
+  state.weights = (data.weights && typeof data.weights === 'object') ? data.weights : {};
+  state.exercises = (data.exercises && typeof data.exercises === 'object') ? data.exercises : {};
+  state.walks = (data.walks && typeof data.walks === 'object') ? data.walks : {};
+
+  const defaultPlaces = { '커피': [], '식사': [], '경치': [], '구경': [], '생각': [] };
+  state.walkPlaces = Object.assign(defaultPlaces, data.walkPlaces || {});
+
+  state.gratitudes = (data.gratitudes && typeof data.gratitudes === 'object') ? data.gratitudes : {};
+  state.gratitudePresets = Array.isArray(data.gratitudePresets) && data.gratitudePresets.length > 0
+    ? data.gratitudePresets
+    : [...DEFAULT_GRATITUDE_PRESETS];
+
+  if (shouldSave) saveState();
+}
+
+function getSerializableData() {
+  return {
+    appName: '소소하지만 확실한 하루',
+    exportedAt: new Date().toISOString(),
+    routines: state.routines,
+    routineChecks: state.routineChecks,
+    weights: state.weights,
+    exercises: state.exercises,
+    walks: state.walks,
+    walkPlaces: state.walkPlaces,
+    gratitudes: state.gratitudes,
+    gratitudePresets: state.gratitudePresets,
+  };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(getSerializableData()));
+    localStorage.setItem(UI_MODE_KEY, state.uiMode);
+    localStorage.setItem(GDRIVE_CFG_KEY, JSON.stringify({
+      clientId: state.gdrive.clientId,
+      fileId: state.gdrive.fileId,
+      lastSyncedAt: state.gdrive.lastSyncedAt,
+    }));
+  } catch (e) {
+    console.error('Save error:', e);
+    showToast('로컬 저장 중 오류가 발생했습니다');
+  }
+}
+
+/**
+ * ============================================================================
+ * 3. EXPLICIT VIEW MODE & LAYOUT CONTROLLER
+ * ============================================================================
+ */
+function openModeSelectOverlay() {
+  document.getElementById('modeSelectOverlay').classList.remove('hidden');
+}
+
+function closeModeSelectOverlay() {
+  document.getElementById('modeSelectOverlay').classList.add('hidden');
+}
+
+function selectExplicitMode(mode) {
+  state.uiMode = (mode === 'ipad') ? 'ipad' : 'mobile';
+  state.isIpadView = (state.uiMode === 'ipad');
+  saveState();
+  applyExplicitLayout();
+  closeModeSelectOverlay();
+  renderAll();
+  showToast(state.isIpadView ? '📟 아이패드 미니 2단 레이아웃으로 전환됨' : '📱 모바일 1단 레이아웃으로 전환됨');
+}
+
+function applyExplicitLayout() {
+  const appEl = document.getElementById('app');
+  const bodyWrap = document.getElementById('appBodyWrapper');
+  const sidebar = document.getElementById('ipadSidebar');
+  const bottomNav = document.getElementById('mobileBottomNav');
+  const mainEl = document.getElementById('mainContent');
+  const btnMobile = document.getElementById('btnModeMobile');
+  const btnIpad = document.getElementById('btnModeIpad');
+
+  if (state.isIpadView) {
+    appEl.classList.remove('max-w-[480px]');
+    appEl.classList.add('max-w-[1024px]');
+    bodyWrap.classList.remove('flex-col');
+    bodyWrap.classList.add('flex-row');
+    sidebar.classList.remove('hidden');
+    sidebar.classList.add('flex');
+    bottomNav.classList.add('hidden');
+    mainEl.classList.remove('pb-28');
+    mainEl.classList.add('pb-10', 'px-5');
+
+    btnIpad.className = 'px-2 py-1 rounded-lg text-[10px] font-extrabold bg-teal-600 text-white shadow-2xs flex items-center gap-0.5 transition';
+    btnMobile.className = 'px-2 py-1 rounded-lg text-[10px] font-bold text-slate-600 hover:text-slate-900 flex items-center gap-0.5 transition';
+  } else {
+    appEl.classList.add('max-w-[480px]');
+    appEl.classList.remove('max-w-[1024px]');
+    bodyWrap.classList.add('flex-col');
+    bodyWrap.classList.remove('flex-row');
+    sidebar.classList.add('hidden');
+    sidebar.classList.remove('flex');
+    bottomNav.classList.remove('hidden');
+    mainEl.classList.add('pb-28');
+    mainEl.classList.remove('pb-10', 'px-5');
+
+    btnMobile.className = 'px-2 py-1 rounded-lg text-[10px] font-extrabold bg-orange-500 text-white shadow-2xs flex items-center gap-0.5 transition';
+    btnIpad.className = 'px-2 py-1 rounded-lg text-[10px] font-bold text-slate-600 hover:text-slate-900 flex items-center gap-0.5 transition';
+  }
+}
+
+/**
+ * ============================================================================
+ * 4. TOAST, MODAL & ESCAPE HELPERS
+ * ============================================================================
+ */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  const textEl = document.getElementById('toastMessage');
+  textEl.textContent = msg;
+  el.classList.remove('opacity-0', '-translate-y-2');
+  el.classList.add('opacity-100', 'translate-y-0');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.add('opacity-0', '-translate-y-2');
+    el.classList.remove('opacity-100', 'translate-y-0');
+  }, 2200);
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function openModal(html) {
+  document.getElementById('modalContainer').innerHTML = html;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+  document.getElementById('modalContainer').innerHTML = '';
+}
+
+function getRoutineTypeInfo(typeKey) {
+  return ROUTINE_TYPES.find(t => t.key === typeKey) || ROUTINE_TYPES[ROUTINE_TYPES.length - 1];
+}
+
+function renderDateNavigator(currentDate, prevFnName, todayFnName, nextFnName, labelPrefix = '') {
+  const isToday = currentDate === getTodayStr();
+  return `
+    <div class="bg-white rounded-2xl p-3 border border-[#E7E2DA] shadow-2xs flex items-center justify-between gap-2">
+      <button type="button" onclick="${prevFnName}()"
+        class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition shrink-0">
+        ◀ 이전
+      </button>
+      <div class="text-center min-w-0 flex-1">
+        ${labelPrefix ? `<div class="text-[10px] font-bold text-orange-600">${labelPrefix}</div>` : ''}
+        <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${formatKoreanDate(currentDate)}</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        ${!isToday ? `
+          <button type="button" onclick="${todayFnName}()"
+            class="px-2.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-[11px] font-extrabold transition">
+            오늘
+          </button>
+        ` : ''}
+        <button type="button" onclick="${nextFnName}()"
+          class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+          다음 ▶
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * ============================================================================
+ * 5. NAVIGATION BAR (6 FIXED CATEGORIES WITH PICTOGRAMS)
+ * ============================================================================
+ */
+function renderNav() {
+  const bottomEl = document.getElementById('bottomNav');
+  const sidebarEl = document.getElementById('sidebarNavList');
+  const today = getTodayStr();
+  const todayRoutines = getRoutinesForDate(today);
+  const checksToday = state.routineChecks[today] || {};
+  const doneCount = todayRoutines.filter(r => !!checksToday[r.id]).length;
+
+  bottomEl.innerHTML = CATEGORIES.map(cat => {
+    const active = state.activeTab === cat.id;
+    return `
+      <button type="button" onclick="switchTab('${cat.id}')"
+        class="relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition ${active ? 'text-orange-600 bg-orange-50 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-semibold'}">
+        <span class="text-lg leading-none ${active ? 'scale-110' : ''} transition-transform">${cat.emoji}</span>
+        <span class="text-[10px] mt-1 tracking-tight leading-none">${cat.label}</span>
+      </button>
+    `;
+  }).join('');
+
+  if (sidebarEl) {
+    sidebarEl.innerHTML = CATEGORIES.map(cat => {
+      const active = state.activeTab === cat.id;
+      const badge = cat.id === 'routine' && todayRoutines.length > 0
+        ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${active ? 'bg-white text-orange-600' : 'bg-orange-100 text-orange-700'}">${doneCount}/${todayRoutines.length}</span>`
+        : '';
+      return `
+        <button type="button" onclick="switchTab('${cat.id}')"
+          class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl transition text-left ${active ? 'bg-orange-500 text-white font-extrabold shadow-xs' : 'text-slate-600 hover:bg-slate-100 font-bold'}">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">${cat.emoji}</span>
+            <span class="text-xs">${cat.label}</span>
+          </div>
+          ${badge}
+        </button>
+      `;
+    }).join('');
+  }
+
+  const sidebarBadge = document.getElementById('sidebarTodayBadge');
+  if (sidebarBadge) sidebarBadge.textContent = `${doneCount}/${todayRoutines.length} 완료`;
+  updateDriveStatusUI();
+}
+
+function switchTab(tabId) {
+  state.activeTab = tabId;
+  renderAll();
+  document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/**
+ * ============================================================================
+ * 6. CATEGORY 1: 루틴 (MAX 20/DAY, WEEKDAYS, HISTORY-SAFE EDIT/DELETE, ORDER)
+ * ============================================================================
+ * History-safe rule:
+ * - Each routine rule stores `activeFrom` (YYYY-MM-DD) and optional `activeUntil` (YYYY-MM-DD).
+ * - Editing a routine on `refDate`: if `refDate <= rule.activeFrom`, update in place; otherwise
+ *   close old rule on `shiftDateStr(refDate, -1)` and create a new rule starting `refDate`
+ *   so past dates keep their original routine definition & check records intact.
+ * - Deleting a routine on `refDate`: if `refDate <= rule.activeFrom`, remove rule; otherwise
+ *   set `rule.activeUntil = shiftDateStr(refDate, -1)` so past dates remain untouched.
+ */
+function getRoutinesForDate(dateStr) {
+  const wd = getWeekdayFromDateStr(dateStr);
+  return state.routines.filter(r => {
+    const dayMatch = Array.isArray(r.days) && r.days.includes(wd);
+    const fromMatch = !r.activeFrom || dateStr >= r.activeFrom;
+    const untilMatch = !r.activeUntil || dateStr <= r.activeUntil;
+    return dayMatch && fromMatch && untilMatch;
+  });
+}
+
+function renderRoutineView() {
+  const dateStr = state.routineDate;
+  const dayRoutines = getRoutinesForDate(dateStr);
+  const checks = state.routineChecks[dateStr] || {};
+  const completedCount = dayRoutines.filter(r => !!checks[r.id]).length;
+  const pct = dayRoutines.length > 0 ? Math.round((completedCount / dayRoutines.length) * 100) : 0;
+
+  const form = state.newRoutineForm;
+
+  const checklistCardHtml = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">✅ 오늘의 루틴 체크리스트</h3>
+          <p class="text-[11px] text-slate-500">하루 최대 20개 · ${completedCount} / ${dayRoutines.length}개 완료 (${pct}%)</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold">${dayRoutines.length}/20</span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-300" style="width: ${pct}%;"></div>
+      </div>
+
+      ${dayRoutines.length === 0 ? `
+        <div class="py-8 text-center bg-slate-50/80 rounded-2xl border border-dashed border-slate-200 space-y-1">
+          <p class="text-xs font-bold text-slate-500">이 날짜에 예정된 루틴이 없습니다.</p>
+          <p class="text-[11px] text-slate-400">아래에서 루틴을 추가하고 요일을 선택해 보세요.</p>
+        </div>
+      ` : `
+        <div class="space-y-2">
+          ${dayRoutines.map((rt, idx) => {
+            const isChecked = !!checks[rt.id];
+            const typeInfo = getRoutineTypeInfo(rt.type);
+            const daysText = (rt.days || []).map(d => WEEKDAY_LABELS[d]).join(',');
+
+            return `
+              <div class="p-3 rounded-2xl border transition flex items-center justify-between gap-2 ${isChecked ? 'bg-teal-50/50 border-teal-200' : 'bg-slate-50/70 border-slate-200/80'}">
+                <button type="button" onclick="toggleRoutineCheck('${dateStr}', '${rt.id}')"
+                  class="flex items-center gap-3 text-left flex-1 min-w-0 py-0.5">
+                  <div class="w-6 h-6 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${isChecked ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-slate-300'}">
+                    ${isChecked ? '<span class="text-xs font-extrabold">✓</span>' : ''}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-sm font-extrabold ${isChecked ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(rt.title)}</span>
+                      <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold border ${typeInfo.badgeClass}">
+                        <span>${typeInfo.emoji}</span>
+                        <span>${typeInfo.label}</span>
+                      </span>
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">반복 요일: ${daysText || '없음'}</div>
+                  </div>
+                </button>
+
+                <!-- Order Up / Down + Edit + Delete -->
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="moveRoutineOrder('${rt.id}', -1)" ${idx === 0 ? 'disabled' : ''}
+                    class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 text-xs font-bold flex items-center justify-center" title="위로 이동">
+                    ↑
+                  </button>
+                  <button type="button" onclick="moveRoutineOrder('${rt.id}', 1)" ${idx === dayRoutines.length - 1 ? 'disabled' : ''}
+                    class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 text-xs font-bold flex items-center justify-center" title="아래로 이동">
+                    ↓
+                  </button>
+                  <button type="button" onclick="openEditRoutineModal('${rt.id}', '${dateStr}')"
+                    class="px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-amber-50 text-slate-700 text-[11px] font-bold">
+                    수정
+                  </button>
+                  <button type="button" onclick="deleteRoutineFromDate('${rt.id}', '${dateStr}')"
+                    class="px-2 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">
+                    삭제
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `}
+    </div>
+  `;
+
+  const addRoutineCardHtml = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">➕ 새 루틴 추가</h3>
+        <span class="text-[10px] font-semibold text-slate-400">선택일(${dateStr}) 이후 적용</span>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">루틴 이름</label>
+        <input type="text" id="newRoutineTitle" value="${escapeHtml(form.title)}"
+          oninput="state.newRoutineForm.title = this.value"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); addRoutineRule(); }"
+          placeholder="예: 스트레칭 10분, 물 1.5L 마시기"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-none focus:border-orange-500 focus:bg-white" />
+      </div>
+
+      <!-- Routine Type Buttons with Pictograms -->
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1.5">루틴 유형 선택</label>
+        <div class="grid grid-cols-4 gap-1.5">
+          ${ROUTINE_TYPES.map(t => {
+            const active = form.type === t.key;
+            return `
+              <button type="button" onclick="state.newRoutineForm.type = '${t.key}'; renderAll();"
+                class="py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1 transition ${active ? 'bg-orange-500 text-white border-orange-500 shadow-2xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                <span>${t.emoji}</span>
+                <span>${t.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Weekday Multi-Select -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-[11px] font-bold text-slate-600">반복 요일 (중복 선택 가능)</label>
+          <div class="flex gap-1">
+            <button type="button" onclick="state.newRoutineForm.days = [1,2,3,4,5]; renderAll();" class="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-600">평일</button>
+            <button type="button" onclick="state.newRoutineForm.days = [0,1,2,3,4,5,6]; renderAll();" class="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-600">매일</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1">
+          ${WEEKDAY_LABELS.map((lbl, idx) => {
+            const active = form.days.includes(idx);
+            return `
+              <button type="button" onclick="toggleNewRoutineDay(${idx})"
+                class="py-2 rounded-xl text-xs font-extrabold border transition ${active ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                ${lbl}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <button type="button" onclick="addRoutineRule()"
+        class="w-full py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+        루틴 등록하기
+      </button>
+    </div>
+  `;
+
+  return `
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">✅ 매일 루틴 체크리스트</h2>
+        <p class="text-xs text-slate-500">수정·삭제는 선택일 이후부터 반영되며 과거 기록은 보존됩니다.</p>
+      </div>
+    </div>
+
+    ${renderDateNavigator(dateStr, 'prevRoutineDate', 'todayRoutineDate', 'nextRoutineDate')}
+
+    ${state.isIpadView ? `
+      <div class="grid grid-cols-12 gap-4 items-start">
+        <div class="col-span-7">${checklistCardHtml}</div>
+        <div class="col-span-5 sticky top-2">${addRoutineCardHtml}</div>
+      </div>
+    ` : `
+      <div class="space-y-4">
+        ${checklistCardHtml}
+        ${addRoutineCardHtml}
+      </div>
+    `}
+  `;
+}
+
+function prevRoutineDate() { state.routineDate = shiftDateStr(state.routineDate, -1); renderAll(); }
+function nextRoutineDate() { state.routineDate = shiftDateStr(state.routineDate, 1); renderAll(); }
+function todayRoutineDate() { state.routineDate = getTodayStr(); renderAll(); }
+
+function toggleNewRoutineDay(dayIdx) {
+  const days = state.newRoutineForm.days;
+  const pos = days.indexOf(dayIdx);
+  if (pos >= 0) days.splice(pos, 1);
+  else days.push(dayIdx);
+  days.sort((a, b) => a - b);
+  renderAll();
+}
+
+function addRoutineRule() {
+  const title = (state.newRoutineForm.title || '').trim();
+  if (!title) {
+    showToast('루틴 이름을 입력해 주세요!');
+    return;
+  }
+  const days = [...state.newRoutineForm.days];
+  if (days.length === 0) {
+    showToast('적용할 요일을 하나 이상 선택해 주세요!');
+    return;
+  }
+
+  const refDate = state.routineDate;
+  const existingForDate = getRoutinesForDate(refDate);
+  if (existingForDate.length >= 20) {
+    showToast('하루 최대 20개까지만 루틴을 설정할 수 있습니다!');
+    return;
+  }
+
+  const newRule = {
+    id: 'rt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    title,
+    type: state.newRoutineForm.type || '일상',
+    days,
+    activeFrom: refDate,
+    activeUntil: null,
+  };
+
+  state.routines.push(newRule);
+  state.newRoutineForm.title = '';
+  saveState();
+  renderAll();
+  showToast(`'${title}' 루틴이 ${refDate} 이후로 추가되었습니다`);
+}
+
+function toggleRoutineCheck(dateStr, routineId) {
+  if (!state.routineChecks[dateStr]) state.routineChecks[dateStr] = {};
+  state.routineChecks[dateStr][routineId] = !state.routineChecks[dateStr][routineId];
+  saveState();
+  renderAll();
+}
+
+function moveRoutineOrder(routineId, direction) {
+  const dateStr = state.routineDate;
+  const visible = getRoutinesForDate(dateStr);
+  const idx = visible.findIndex(r => r.id === routineId);
+  const targetIdx = idx + direction;
+  if (idx < 0 || targetIdx < 0 || targetIdx >= visible.length) return;
+
+  const targetRule = visible[targetIdx];
+  const allIdxA = state.routines.findIndex(r => r.id === routineId);
+  const allIdxB = state.routines.findIndex(r => r.id === targetRule.id);
+  if (allIdxA >= 0 && allIdxB >= 0) {
+    const temp = state.routines[allIdxA];
+    state.routines[allIdxA] = state.routines[allIdxB];
+    state.routines[allIdxB] = temp;
+    saveState();
+    renderAll();
+  }
+}
+
+function openEditRoutineModal(routineId, refDate) {
+  const rule = state.routines.find(r => r.id === routineId);
+  if (!rule) return;
+
+  openModal(`
+    <div class="px-4 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">루틴 수정 (이후 날짜 적용)</h3>
+        <p class="text-[11px] text-slate-500">기준일 ${refDate}부터 적용 · 이전 기록은 유지됩니다</p>
+      </div>
+      <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
+    </div>
+
+    <div class="p-4 overflow-y-auto space-y-4 bg-[#FAF8F5]">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">루틴 이름</label>
+        <input type="text" id="modalRoutineTitle" value="${escapeHtml(rule.title)}"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">루틴 유형</label>
+        <div class="grid grid-cols-4 gap-1.5">
+          ${ROUTINE_TYPES.map(t => `
+            <button type="button" data-rtype="${t.key}" onclick="selectModalRoutineType(this)"
+              class="modal-rtype-btn py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1 ${rule.type === t.key ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-slate-700 border-slate-200'}">
+              <span>${t.emoji}</span><span>${t.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">반복 요일</label>
+        <div class="grid grid-cols-7 gap-1">
+          ${WEEKDAY_LABELS.map((lbl, idx) => {
+            const active = (rule.days || []).includes(idx);
+            return `
+              <button type="button" data-rday="${idx}" onclick="this.classList.toggle('bg-teal-600'); this.classList.toggle('text-white'); this.classList.toggle('border-teal-600'); this.classList.toggle('bg-white'); this.classList.toggle('text-slate-600');"
+                class="modal-rday-btn py-2 rounded-xl text-xs font-extrabold border ${active ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200'}">
+                ${lbl}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3.5 bg-white border-t border-slate-200 flex justify-end gap-2">
+      <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">취소</button>
+      <button type="button" onclick="saveRoutineEdit('${rule.id}', '${refDate}')" class="px-5 py-2.5 rounded-xl bg-orange-500 text-white text-xs font-extrabold">저장하기</button>
+    </div>
+  `);
+}
+
+function selectModalRoutineType(btn) {
+  document.querySelectorAll('.modal-rtype-btn').forEach(b => {
+    b.className = 'modal-rtype-btn py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1 bg-white text-slate-700 border-slate-200';
+  });
+  btn.className = 'modal-rtype-btn py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1 bg-orange-500 text-white border-orange-500';
+}
+
+function saveRoutineEdit(routineId, refDate) {
+  const rule = state.routines.find(r => r.id === routineId);
+  if (!rule) return;
+
+  const newTitle = document.getElementById('modalRoutineTitle').value.trim();
+  if (!newTitle) {
+    showToast('루틴 이름을 입력해 주세요!');
+    return;
+  }
+
+  const activeTypeBtn = document.querySelector('.modal-rtype-btn.bg-orange-500');
+  const newType = activeTypeBtn ? activeTypeBtn.getAttribute('data-rtype') : rule.type;
+
+  const newDays = [];
+  document.querySelectorAll('.modal-rday-btn.bg-teal-600').forEach(b => {
+    newDays.push(Number(b.getAttribute('data-rday')));
+  });
+  if (newDays.length === 0) {
+    showToast('요일을 하나 이상 선택해 주세요!');
+    return;
+  }
+
+  // Preserve past history by splitting rule at `refDate`
+  if (refDate <= rule.activeFrom) {
+    rule.title = newTitle;
+    rule.type = newType;
+    rule.days = newDays;
+  } else {
+    const prevEnd = shiftDateStr(refDate, -1);
+    const oldDays = [...rule.days];
+    const oldTitle = rule.title;
+    const oldType = rule.type;
+    const oldUntil = rule.activeUntil;
+    const oldFrom = rule.activeFrom;
+
+    rule.activeUntil = prevEnd;
+
+    const updatedRule = {
+      id: rule.id, // keep id so checks on refDate+ map cleanly
+      title: newTitle,
+      type: newType,
+      days: newDays,
+      activeFrom: refDate,
+      activeUntil: oldUntil,
+    };
+
+    // Keep prior days on a separate rule entry so past days retain exact old definition
+    const historicalRule = {
+      id: rule.id + '_hist_' + Date.now().toString(36),
+      title: oldTitle,
+      type: oldType,
+      days: oldDays,
+      activeFrom: oldFrom,
+      activeUntil: prevEnd,
+    };
+
+    // Remap historical checks to historicalRule.id
+    Object.keys(state.routineChecks).forEach(dKey => {
+      if (dKey <= prevEnd && state.routineChecks[dKey] && state.routineChecks[dKey][rule.id] !== undefined) {
+        state.routineChecks[dKey][historicalRule.id] = state.routineChecks[dKey][rule.id];
+        delete state.routineChecks[dKey][rule.id];
+      }
+    });
+
+    const idx = state.routines.findIndex(r => r.id === routineId);
+    state.routines.splice(idx, 1, historicalRule, updatedRule);
+  }
+
+  saveState();
+  closeModal();
+  renderAll();
+  showToast(`${refDate} 이후 루틴이 수정되었습니다 (과거 기록 유지)`);
+}
+
+function deleteRoutineFromDate(routineId, refDate) {
+  const idx = state.routines.findIndex(r => r.id === routineId);
+  if (idx < 0) return;
+  const rule = state.routines[idx];
+
+  if (refDate <= rule.activeFrom) {
+    state.routines.splice(idx, 1);
+  } else {
+    rule.activeUntil = shiftDateStr(refDate, -1);
+  }
+
+  saveState();
+  renderAll();
+  showToast(`${refDate} 이후 루틴이 삭제되었습니다 (이전 기록 유지)`);
+}
+
+/**
+ * ============================================================================
+ * 7. CATEGORY 2: 체중 (2 DECIMALS, MONTHLY AVG, SVG GRAPH, CONDITIONS, CAL)
+ * ============================================================================
+ */
+function renderWeightView() {
+  const dateStr = state.weightDate;
+  const entry = state.weights[dateStr] || { weight: '', lateNight: false, lackSleep: false, sick: false };
+  const { year, month } = state.weightCal;
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+  // Collect sorted records for selected month
+  const monthEntries = Object.entries(state.weights)
+    .filter(([dKey, val]) => dKey.startsWith(monthPrefix) && typeof val.weight === 'number' && !isNaN(val.weight))
+    .sort((a, b) => a[0].localeCompare(b[0]));
+
+  const monthlyAvg = monthEntries.length > 0
+    ? (monthEntries.reduce((acc, [, v]) => acc + v.weight, 0) / monthEntries.length).toFixed(2)
+    : '--.--';
+
+  const weightInputCard = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">⚖️ 체중 &amp; 컨디션 입력</h3>
+        <span class="text-[11px] font-bold text-slate-400">${dateStr}</span>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">체중 (kg · 소수점 둘째 자리까지)</label>
+        <div class="flex items-center gap-2">
+          <input type="number" step="0.01" id="weightValueInput"
+            value="${entry.weight !== '' ? Number(entry.weight).toFixed(2) : ''}"
+            placeholder="예: 68.25"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base font-extrabold text-slate-900 focus:outline-none focus:border-orange-500 focus:bg-white" />
+          <span class="text-sm font-extrabold text-slate-500">kg</span>
+        </div>
+      </div>
+
+      <!-- Condition Toggles: 야식, 수면부족, 아픔 -->
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1.5">컨디션 체크</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="condLateNight" data-active="${entry.lateNight ? '1' : '0'}" onclick="toggleCondBtn(this)"
+            class="py-2.5 px-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition ${entry.lateNight ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+            <span>🌙</span><span>야식</span>
+          </button>
+          <button type="button" id="condLackSleep" data-active="${entry.lackSleep ? '1' : '0'}" onclick="toggleCondBtn(this)"
+            class="py-2.5 px-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition ${entry.lackSleep ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+            <span>😴</span><span>수면부족</span>
+          </button>
+          <button type="button" id="condSick" data-active="${entry.sick ? '1' : '0'}" onclick="toggleCondBtn(this)"
+            class="py-2.5 px-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition ${entry.sick ? 'bg-rose-500 text-white border-rose-500' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+            <span>🤒</span><span>아픔</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <button type="button" onclick="saveWeightRecord()"
+          class="col-span-2 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+          체중 저장/수정
+        </button>
+        <button type="button" onclick="deleteWeightRecord('${dateStr}')"
+          class="py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-extrabold transition">
+          삭제
+        </button>
+      </div>
+    </div>
+  `;
+
+  const avgAndGraphCard = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold text-slate-400">${year}년 ${month + 1}월 월간 체중 평균</span>
+          <div class="text-2xl font-extrabold text-slate-900 mt-0.5">${monthlyAvg} <span class="text-xs font-bold text-slate-500">kg</span></div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-extrabold">
+          기록 ${monthEntries.length}일
+        </span>
+      </div>
+
+      ${renderWeightSvgGraph(monthEntries)}
+    </div>
+  `;
+
+  const calendarCard = renderWeightCalendarCard(year, month, monthPrefix);
+
+  return `
+    <div>
+      <h2 class="text-lg font-extrabold text-slate-900">⚖️ 체중 &amp; 컨디션 기록</h2>
+      <p class="text-xs text-slate-500">소수점 둘째 자리까지 기록하고 월간 평균·증감 그래프·달력을 확인하세요.</p>
+    </div>
+
+    ${renderDateNavigator(dateStr, 'prevWeightDate', 'todayWeightDate', 'nextWeightDate')}
+
+    ${state.isIpadView ? `
+      <div class="grid grid-cols-12 gap-4 items-start">
+        <div class="col-span-5 space-y-4">
+          ${weightInputCard}
+          ${avgAndGraphCard}
+        </div>
+        <div class="col-span-7">${calendarCard}</div>
+      </div>
+    ` : `
+      <div class="space-y-4">
+        ${avgAndGraphCard}
+        ${weightInputCard}
+        ${calendarCard}
+      </div>
+    `}
+  `;
+}
+
+function prevWeightDate() {
+  state.weightDate = shiftDateStr(state.weightDate, -1);
+  const [y, m] = state.weightDate.split('-').map(Number);
+  state.weightCal = { year: y, month: m - 1 };
+  renderAll();
+}
+function nextWeightDate() {
+  state.weightDate = shiftDateStr(state.weightDate, 1);
+  const [y, m] = state.weightDate.split('-').map(Number);
+  state.weightCal = { year: y, month: m - 1 };
+  renderAll();
+}
+function todayWeightDate() {
+  state.weightDate = getTodayStr();
+  const [y, m] = state.weightDate.split('-').map(Number);
+  state.weightCal = { year: y, month: m - 1 };
+  renderAll();
+}
+
+function toggleCondBtn(btn) {
+  const isNowActive = btn.getAttribute('data-active') !== '1';
+  btn.setAttribute('data-active', isNowActive ? '1' : '0');
+  if (btn.id === 'condLateNight') {
+    btn.className = `py-2.5 px-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition ${isNowActive ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200'}`;
+  } else if (btn.id === 'condLackSleep') {
+    btn.className = `py-2.5 px-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition ${isNowActive ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200'}`;
+  } else if (btn.id === 'condSick') {
+    btn.className = `py-2.5 px-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition ${isNowActive ? 'bg-rose-500 text-white border-rose-500' : 'bg-slate-50 text-slate-700 border-slate-200'}`;
+  }
+}
+
+function saveWeightRecord() {
+  const rawVal = document.getElementById('weightValueInput').value;
+  const parsed = parseFloat(rawVal);
+  if (isNaN(parsed) || parsed <= 0 || parsed > 400) {
+    showToast('올바른 체중(kg)을 입력해 주세요!');
+    return;
+  }
+
+  const rounded = Number(parsed.toFixed(2));
+  const lateNight = document.getElementById('condLateNight')?.getAttribute('data-active') === '1';
+  const lackSleep = document.getElementById('condLackSleep')?.getAttribute('data-active') === '1';
+  const sick = document.getElementById('condSick')?.getAttribute('data-active') === '1';
+
+  state.weights[state.weightDate] = {
+    weight: rounded,
+    lateNight,
+    lackSleep,
+    sick,
+  };
+  saveState();
+  renderAll();
+  showToast(`${state.weightDate} 체중 ${rounded.toFixed(2)}kg 저장 완료!`);
+}
+
+function deleteWeightRecord(dateStr) {
+  if (!state.weights[dateStr]) {
+    showToast('삭제할 체중 기록이 없습니다');
+    return;
+  }
+  delete state.weights[dateStr];
+  saveState();
+  renderAll();
+  showToast(`${dateStr} 체중 기록이 삭제되었습니다`);
+}
+
+function renderWeightSvgGraph(monthEntries) {
+  if (monthEntries.length === 0) {
+    return `<div class="h-32 rounded-xl bg-slate-50 border border-dashed border-slate-200 flex items-center justify-center text-xs text-slate-400">이번 달 입력된 체중 데이터가 없습니다.</div>`;
+  }
+
+  const vals = monthEntries.map(([, v]) => v.weight);
+  let minV = Math.min(...vals);
+  let maxV = Math.max(...vals);
+  if (minV === maxV) {
+    minV -= 0.5;
+    maxV += 0.5;
+  } else {
+    const pad = (maxV - minV) * 0.2;
+    minV -= pad;
+    maxV += pad;
+  }
+
+  const width = 420;
+  const height = 140;
+  const padX = 26;
+  const padY = 20;
+  const innerW = width - padX * 2;
+  const innerH = height - padY * 2;
+
+  const points = monthEntries.map(([dKey, rec], idx) => {
+    const x = monthEntries.length === 1
+      ? width / 2
+      : padX + (idx / (monthEntries.length - 1)) * innerW;
+    const ratio = (rec.weight - minV) / (maxV - minV);
+    const y = padY + (1 - ratio) * innerH;
+    const dayNum = Number(dKey.split('-')[2]);
+    return { x, y, weight: rec.weight, dayNum, dKey };
+  });
+
+  const polylinePts = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const firstP = points[0];
+  const lastP = points[points.length - 1];
+  const diff = lastP.weight - firstP.weight;
+  const diffLabel = diff > 0 ? `+${diff.toFixed(2)}kg` : `${diff.toFixed(2)}kg`;
+  const diffColor = diff > 0 ? 'text-rose-600' : diff < 0 ? 'text-teal-600' : 'text-slate-600';
+
+  return `
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between text-[11px]">
+        <span class="font-bold text-slate-500">일별 체중 추이 그래프</span>
+        <span class="font-extrabold ${diffColor}">기간 변화: ${diffLabel}</span>
+      </div>
+      <div class="w-full bg-slate-50/90 rounded-xl border border-slate-200/80 p-2 overflow-hidden">
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-36 overflow-visible">
+          <!-- Baseline & Midline -->
+          <line x1="${padX}" y1="${padY}" x2="${width - padX}" y2="${padY}" stroke="#E2E8F0" stroke-dasharray="3,3" stroke-width="1" />
+          <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="#E2E8F0" stroke-dasharray="3,3" stroke-width="1" />
+
+          <!-- Trend Line -->
+          ${points.length > 1 ? `
+            <polyline fill="none" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePts}" />
+          ` : ''}
+
+          <!-- Data Dots & Labels -->
+          ${points.map(p => `
+            <g>
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#EA580C" stroke="#FFFFFF" stroke-width="1.5" />
+              <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#1E293B">${p.weight.toFixed(1)}</text>
+              <text x="${p.x.toFixed(1)}" y="${(height - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" fill="#64748B">${p.dayNum}일</text>
+            </g>
+          `).join('')}
+        </svg>
+      </div>
+    </div>
+  `;
+}
+
+function renderWeightCalendarCard(year, month, monthPrefix) {
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+
+  for (let i = 0; i < firstDow; i++) {
+    cells.push(`<div class="min-h-[62px] rounded-xl bg-slate-50/50"></div>`);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dKey = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+    const rec = state.weights[dKey];
+    const isSelected = state.weightDate === dKey;
+
+    // Previous recorded weight for delta indicator
+    const prevDates = Object.keys(state.weights)
+      .filter(k => k < dKey && typeof state.weights[k]?.weight === 'number')
+      .sort();
+    let deltaHtml = '';
+    if (rec && typeof rec.weight === 'number' && prevDates.length > 0) {
+      const prevW = state.weights[prevDates[prevDates.length - 1]].weight;
+      const diff = Number((rec.weight - prevW).toFixed(2));
+      if (diff > 0) deltaHtml = `<span class="text-[9px] font-extrabold text-rose-600">+${diff.toFixed(1)}</span>`;
+      else if (diff < 0) deltaHtml = `<span class="text-[9px] font-extrabold text-teal-600">${diff.toFixed(1)}</span>`;
+    }
+
+    const icons = rec ? [
+      rec.lateNight ? '🌙' : '',
+      rec.lackSleep ? '😴' : '',
+      rec.sick ? '🤒' : '',
+    ].filter(Boolean).join('') : '';
+
+    cells.push(`
+      <button type="button" onclick="selectWeightCalendarDay('${dKey}')"
+        class="min-h-[62px] rounded-xl border p-1 flex flex-col justify-between items-center transition ${isSelected ? 'border-orange-500 bg-orange-50 ring-1 ring-orange-500' : 'border-slate-100 bg-white hover:bg-slate-50'}">
+        <div class="w-full flex items-center justify-between px-0.5">
+          <span class="text-[10px] font-extrabold text-slate-700">${day}</span>
+          ${deltaHtml}
+        </div>
+        ${rec && typeof rec.weight === 'number' ? `
+          <div class="text-[10px] font-extrabold text-slate-900 leading-tight">${rec.weight.toFixed(1)}</div>
+          <div class="text-[10px] leading-none h-3">${icons}</div>
+        ` : `<div class="h-6"></div>`}
+      </button>
+    `);
+  }
+
+  return `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="shiftWeightCal(-1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">◀</button>
+        <h3 class="text-sm font-extrabold text-slate-900">📅 ${year}년 ${month + 1}월 체중 달력</h3>
+        <button type="button" onclick="shiftWeightCal(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">▶</button>
+      </div>
+      <div class="text-[10px] text-slate-500 flex items-center justify-between px-1">
+        <span>날짜 클릭 시 조회·수정·삭제</span>
+        <span>🌙야식 · 😴수면부족 · 🤒아픔</span>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400">
+        <div class="text-rose-500">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-sky-500">토</div>
+      </div>
+      <div class="grid grid-cols-7 gap-1">${cells.join('')}</div>
+    </div>
+  `;
+}
+
+function selectWeightCalendarDay(dKey) {
+  state.weightDate = dKey;
+  renderAll();
+}
+
+function shiftWeightCal(delta) {
+  let m = state.weightCal.month + delta;
+  let y = state.weightCal.year;
+  if (m < 0) { m = 11; y--; }
+  else if (m > 11) { m = 0; y++; }
+  state.weightCal = { year: y, month: m };
+  renderAll();
+}
+
+/**
+ * ============================================================================
+ * 8. CATEGORY 3: 운동 (6 FIELDS, MONTHLY CALENDAR WITH PICTOGRAMS)
+ * ============================================================================
+ */
+function renderExerciseView() {
+  const dateStr = state.exerciseDate;
+  const rec = state.exercises[dateStr] || { squat: '', biceps: '', triceps: '', back: '', situp: '', skating: '' };
+  const { year, month } = state.exerciseCal;
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+  const formCard = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">🏋️ 운동 기록 입력</h3>
+        <span class="text-[11px] font-bold text-slate-400">${dateStr}</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${EXERCISE_FIELDS.map(f => {
+          const val = rec[f.key] !== undefined && rec[f.key] !== null && rec[f.key] !== 0 && rec[f.key] !== '' ? rec[f.key] : '';
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg shrink-0">${f.emoji}</span>
+                <span class="text-xs font-extrabold text-slate-800 truncate">${f.label}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <input type="number" min="0" id="ex_${f.key}" value="${escapeHtml(val)}" placeholder="0"
+                  class="w-16 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-right focus:outline-none focus:border-orange-500" />
+                <span class="text-[11px] font-bold text-slate-500">${f.unit}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <button type="button" onclick="saveExerciseRecord()"
+          class="col-span-2 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+          운동 저장/수정
+        </button>
+        <button type="button" onclick="deleteExerciseRecord('${dateStr}')"
+          class="py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-extrabold transition">
+          삭제
+        </button>
+      </div>
+    </div>
+  `;
+
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+
+  for (let i = 0; i < firstDow; i++) {
+    cells.push(`<div class="min-h-[64px] rounded-xl bg-slate-50/50"></div>`);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dKey = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+    const dayEx = state.exercises[dKey];
+    const isSelected = state.exerciseDate === dKey;
+
+    const activeEmojis = [];
+    if (dayEx) {
+      EXERCISE_FIELDS.forEach(f => {
+        if (Number(dayEx[f.key]) > 0) activeEmojis.push(f.emoji);
+      });
+    }
+
+    cells.push(`
+      <button type="button" onclick="selectExerciseCalendarDay('${dKey}')"
+        class="min-h-[64px] rounded-xl border p-1 flex flex-col justify-between items-center transition ${isSelected ? 'border-orange-500 bg-orange-50 ring-1 ring-orange-500' : 'border-slate-100 bg-white hover:bg-slate-50'}">
+        <span class="w-full text-left px-0.5 text-[10px] font-extrabold text-slate-700">${day}</span>
+        <div class="flex flex-wrap justify-center gap-0.5 text-xs leading-none">
+          ${activeEmojis.join('')}
+        </div>
+        <span class="text-[9px] font-bold text-slate-400">${activeEmojis.length > 0 ? `${activeEmojis.length}종목` : ''}</span>
+      </button>
+    `);
+  }
+
+  const calCard = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="shiftExerciseCal(-1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">◀</button>
+        <h3 class="text-sm font-extrabold text-slate-900">📅 ${year}년 ${month + 1}월 운동 달력</h3>
+        <button type="button" onclick="shiftExerciseCal(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">▶</button>
+      </div>
+      <div class="text-[10px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5 px-1">
+        ${EXERCISE_FIELDS.map(f => `<span>${f.emoji}${f.label}</span>`).join('')}
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400">
+        <div class="text-rose-500">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-sky-500">토</div>
+      </div>
+      <div class="grid grid-cols-7 gap-1">${cells.join('')}</div>
+    </div>
+  `;
+
+  return `
+    <div>
+      <h2 class="text-lg font-extrabold text-slate-900">🏋️ 일일 운동 기록</h2>
+      <p class="text-xs text-slate-500">스쿼트·덤벨(이두/삼두/등)·윗몸 일으키기 개수와 스케이팅 시간을 기록하세요.</p>
+    </div>
+
+    ${renderDateNavigator(dateStr, 'prevExerciseDate', 'todayExerciseDate', 'nextExerciseDate')}
+
+    ${state.isIpadView ? `
+      <div class="grid grid-cols-12 gap-4 items-start">
+        <div class="col-span-5">${formCard}</div>
+        <div class="col-span-7">${calCard}</div>
+      </div>
+    ` : `
+      <div class="space-y-4">
+        ${formCard}
+        ${calCard}
+      </div>
+    `}
+  `;
+}
+
+function prevExerciseDate() {
+  state.exerciseDate = shiftDateStr(state.exerciseDate, -1);
+  const [y, m] = state.exerciseDate.split('-').map(Number);
+  state.exerciseCal = { year: y, month: m - 1 };
+  renderAll();
+}
+function nextExerciseDate() {
+  state.exerciseDate = shiftDateStr(state.exerciseDate, 1);
+  const [y, m] = state.exerciseDate.split('-').map(Number);
+  state.exerciseCal = { year: y, month: m - 1 };
+  renderAll();
+}
+function todayExerciseDate() {
+  state.exerciseDate = getTodayStr();
+  const [y, m] = state.exerciseDate.split('-').map(Number);
+  state.exerciseCal = { year: y, month: m - 1 };
+  renderAll();
+}
+
+function saveExerciseRecord() {
+  const obj = {};
+  let hasAny = false;
+  EXERCISE_FIELDS.forEach(f => {
+    const raw = document.getElementById(`ex_${f.key}`)?.value;
+    const num = Math.max(0, parseInt(raw, 10) || 0);
+    obj[f.key] = num;
+    if (num > 0) hasAny = true;
+  });
+
+  if (!hasAny) {
+    delete state.exercises[state.exerciseDate];
+    saveState();
+    renderAll();
+    showToast('입력된 운동 값이 없어 기록을 비웠습니다');
+    return;
+  }
+
+  state.exercises[state.exerciseDate] = obj;
+  saveState();
+  renderAll();
+  showToast(`${state.exerciseDate} 운동 기록 저장 완료!`);
+}
+
+function deleteExerciseRecord(dateStr) {
+  if (!state.exercises[dateStr]) {
+    showToast('삭제할 운동 기록이 없습니다');
+    return;
+  }
+  delete state.exercises[dateStr];
+  saveState();
+  renderAll();
+  showToast(`${dateStr} 운동 기록이 삭제되었습니다`);
+}
+
+function selectExerciseCalendarDay(dKey) {
+  state.exerciseDate = dKey;
+  renderAll();
+}
+
+function shiftExerciseCal(delta) {
+  let m = state.exerciseCal.month + delta;
+  let y = state.exerciseCal.year;
+  if (m < 0) { m = 11; y--; }
+  else if (m > 11) { m = 0; y++; }
+  state.exerciseCal = { year: y, month: m };
+  renderAll();
+}
+
+/**
+ * ============================================================================
+ * 9. CATEGORY 4: 산책 (5 PURPOSES, UP TO 20 SAVED PLACES EACH, HAPPINESS CAL)
+ * ============================================================================
+ */
+function getWalkPurposeInfo(purposeKey) {
+  return WALK_PURPOSES.find(p => p.key === purposeKey) || WALK_PURPOSES[0];
+}
+
+function renderWalkView() {
+  const dateStr = state.walkDate;
+  const draft = state.walkDraft;
+  const savedPlaces = state.walkPlaces[draft.purpose] || [];
+  const dayWalks = state.walks[dateStr] || [];
+  const { year, month } = state.walkCal;
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+  const formCard = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">🌿 ${draft.editingId ? '산책 기록 수정' : '산책 기록 추가'}</h3>
+        ${draft.editingId ? `<button type="button" onclick="cancelWalkEdit()" class="text-[11px] font-bold text-slate-500 underline">수정 취소</button>` : `<span class="text-[11px] font-bold text-slate-400">${dateStr}</span>`}
+      </div>
+
+      <!-- Purpose Buttons -->
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1.5">산책 목적</label>
+        <div class="grid grid-cols-5 gap-1.5">
+          ${WALK_PURPOSES.map(p => {
+            const active = draft.purpose === p.key;
+            return `
+              <button type="button" onclick="selectWalkPurpose('${p.key}')"
+                class="py-2 px-1 rounded-xl text-xs font-extrabold border flex flex-col items-center gap-0.5 transition ${active ? 'bg-teal-600 text-white border-teal-600 shadow-2xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                <span class="text-base leading-none">${p.emoji}</span>
+                <span class="text-[11px]">${p.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Place Input + Save to 20-Place Pool -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-[11px] font-bold text-slate-600">산책 장소</label>
+          <span class="text-[10px] font-bold text-teal-700">[${draft.purpose}] 저장 장소 ${savedPlaces.length}/20</span>
+        </div>
+        <div class="flex gap-1.5">
+          <input type="text" id="walkPlaceInput" value="${escapeHtml(draft.place)}"
+            oninput="state.walkDraft.place = this.value"
+            placeholder="장소 이름 입력 (예: 호수공원, 로스터리 카페)"
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-teal-600 focus:bg-white" />
+          <button type="button" onclick="savePlaceToPurposePool()"
+            class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-extrabold shrink-0">
+            장소저장
+          </button>
+        </div>
+
+        <!-- Saved Places Quick Chips (Up to 20) -->
+        ${savedPlaces.length > 0 ? `
+          <div class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <div class="text-[10px] font-bold text-slate-500">자주 가는 [${draft.purpose}] 장소 (클릭 시 입력)</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${savedPlaces.map(pl => `
+                <div class="inline-flex items-center rounded-full bg-white border border-slate-200 overflow-hidden shadow-2xs">
+                  <button type="button" onclick="applySavedWalkPlace('${escapeHtml(pl).replace(/'/g, "\\'")}')"
+                    class="px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-teal-50 hover:text-teal-800">
+                    ${escapeHtml(pl)}
+                  </button>
+                  <button type="button" onclick="removeSavedWalkPlace('${escapeHtml(pl).replace(/'/g, "\\'")}')"
+                    class="px-1.5 py-1 text-[10px] text-slate-400 hover:text-rose-600 font-bold" title="목록에서 제거">
+                    ×
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">한줄 메모 (선택)</label>
+        <input type="text" id="walkMemoInput" value="${escapeHtml(draft.memo)}"
+          oninput="state.walkDraft.memo = this.value"
+          placeholder="느낀 점이나 기분을 짧게 적어보세요"
+          class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-teal-600 focus:bg-white" />
+      </div>
+
+      <button type="button" onclick="submitWalkEntry()"
+        class="w-full py-3 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+        ${draft.editingId ? '산책 수정 완료' : '산책 기록 추가'}
+      </button>
+
+      <!-- Selected Date Walk List -->
+      <div class="pt-2 border-t border-slate-100 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">${dateStr} 산책 내역 (${dayWalks.length}건)</div>
+        ${dayWalks.length === 0 ? `
+          <p class="text-[11px] text-slate-400 py-2">이 날짜에 등록된 산책 기록이 없습니다.</p>
+        ` : dayWalks.map(w => {
+          const pInfo = getWalkPurposeInfo(w.purpose);
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${pInfo.chipClass}">${pInfo.emoji} ${pInfo.label}</span>
+                  <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(w.place || '장소 미입력')}</span>
+                </div>
+                ${w.memo ? `<p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(w.memo)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="startEditWalkEntry('${dateStr}', '${w.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700">수정</button>
+                <button type="button" onclick="deleteWalkEntry('${dateStr}', '${w.id}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-600">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  // Happiness Pictogram Monthly Calendar
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+
+  for (let i = 0; i < firstDow; i++) {
+    cells.push(`<div class="min-h-[58px] rounded-xl bg-slate-50/50"></div>`);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dKey = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+    const list = state.walks[dKey] || [];
+    const isSelected = state.walkDate === dKey;
+
+    cells.push(`
+      <button type="button" onclick="selectWalkCalendarDay('${dKey}')"
+        class="min-h-[58px] rounded-xl border p-1 flex flex-col justify-between items-center transition ${isSelected ? 'border-teal-600 bg-teal-50 ring-1 ring-teal-600' : 'border-slate-100 bg-white hover:bg-slate-50'}">
+        <span class="w-full text-left px-0.5 text-[10px] font-extrabold text-slate-700">${day}</span>
+        ${list.length > 0 ? `
+          <span class="text-base leading-none" title="행복한 산책 ${list.length}건">😊</span>
+          <span class="text-[9px] font-extrabold text-teal-700">${list.length}회</span>
+        ` : `<span class="h-6"></span>`}
+      </button>
+    `);
+  }
+
+  const calCard = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="shiftWalkCal(-1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">◀</button>
+        <h3 class="text-sm font-extrabold text-slate-900">📅 ${year}년 ${month + 1}월 산책 달력</h3>
+        <button type="button" onclick="shiftWalkCal(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">▶</button>
+      </div>
+      <div class="text-[10px] text-slate-500 flex items-center justify-between px-1">
+        <span>산책한 날 😊 행복 픽토그램 표시</span>
+        <span>날짜 클릭 시 조회·수정·삭제</span>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400">
+        <div class="text-rose-500">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-sky-500">토</div>
+      </div>
+      <div class="grid grid-cols-7 gap-1">${cells.join('')}</div>
+    </div>
+  `;
+
+  return `
+    <div>
+      <h2 class="text-lg font-extrabold text-slate-900">🌿 목적별 산책 로그</h2>
+      <p class="text-xs text-slate-500">목적별 최대 20곳 장소를 저장하고 달력에서 행복한 산책 날을 확인하세요.</p>
+    </div>
+
+    ${renderDateNavigator(dateStr, 'prevWalkDate', 'todayWalkDate', 'nextWalkDate')}
+
+    ${state.isIpadView ? `
+      <div class="grid grid-cols-12 gap-4 items-start">
+        <div class="col-span-6">${formCard}</div>
+        <div class="col-span-6">${calCard}</div>
+      </div>
+    ` : `
+      <div class="space-y-4">
+        ${formCard}
+        ${calCard}
+      </div>
+    `}
+  `;
+}
+
+function prevWalkDate() {
+  state.walkDate = shiftDateStr(state.walkDate, -1);
+  const [y, m] = state.walkDate.split('-').map(Number);
+  state.walkCal = { year: y, month: m - 1 };
+  renderAll();
+}
+function nextWalkDate() {
+  state.walkDate = shiftDateStr(state.walkDate, 1);
+  const [y, m] = state.walkDate.split('-').map(Number);
+  state.walkCal = { year: y, month: m - 1 };
+  renderAll();
+}
+function todayWalkDate() {
+  state.walkDate = getTodayStr();
+  const [y, m] = state.walkDate.split('-').map(Number);
+  state.walkCal = { year: y, month: m - 1 };
+  renderAll();
+}
+
+function selectWalkPurpose(purposeKey) {
+  state.walkDraft.purpose = purposeKey;
+  renderAll();
+}
+
+function savePlaceToPurposePool() {
+  const place = (state.walkDraft.place || '').trim();
+  if (!place) {
+    showToast('저장할 장소 이름을 입력해 주세요!');
+    return;
+  }
+  const purpose = state.walkDraft.purpose;
+  if (!state.walkPlaces[purpose]) state.walkPlaces[purpose] = [];
+  const list = state.walkPlaces[purpose];
+
+  if (list.includes(place)) {
+    showToast(`이미 [${purpose}] 목록에 저장된 장소입니다`);
+    return;
+  }
+  if (list.length >= 20) {
+    showToast(`[${purpose}] 장소는 최대 20개까지만 저장할 수 있습니다`);
+    return;
+  }
+  list.push(place);
+  saveState();
+  renderAll();
+  showToast(`'${place}'가 [${purpose}] 즐겨찾기 장소에 추가되었습니다`);
+}
+
+function applySavedWalkPlace(placeName) {
+  state.walkDraft.place = placeName;
+  renderAll();
+}
+
+function removeSavedWalkPlace(placeName) {
+  const purpose = state.walkDraft.purpose;
+  state.walkPlaces[purpose] = (state.walkPlaces[purpose] || []).filter(p => p !== placeName);
+  saveState();
+  renderAll();
+  showToast('저장된 장소가 제거되었습니다');
+}
+
+function submitWalkEntry() {
+  const place = (state.walkDraft.place || '').trim();
+  const memo = (state.walkDraft.memo || '').trim();
+  const purpose = state.walkDraft.purpose;
+
+  if (!place && !memo) {
+    showToast('산책 장소 또는 메모를 입력해 주세요!');
+    return;
+  }
+
+  const dateStr = state.walkDate;
+  if (!state.walks[dateStr]) state.walks[dateStr] = [];
+
+  if (state.walkDraft.editingId) {
+    const target = state.walks[dateStr].find(w => w.id === state.walkDraft.editingId);
+    if (target) {
+      target.purpose = purpose;
+      target.place = place;
+      target.memo = memo;
+    }
+    state.walkDraft.editingId = null;
+    showToast('산책 기록이 수정되었습니다');
+  } else {
+    state.walks[dateStr].push({
+      id: 'wk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      purpose,
+      place,
+      memo,
+    });
+    showToast('산책 기록이 추가되었습니다 😊');
+  }
+
+  state.walkDraft.place = '';
+  state.walkDraft.memo = '';
+  saveState();
+  renderAll();
+}
+
+function startEditWalkEntry(dateStr, walkId) {
+  const list = state.walks[dateStr] || [];
+  const item = list.find(w => w.id === walkId);
+  if (!item) return;
+  state.walkDate = dateStr;
+  state.walkDraft = {
+    purpose: item.purpose,
+    place: item.place || '',
+    memo: item.memo || '',
+    editingId: item.id,
+  };
+  renderAll();
+}
+
+function cancelWalkEdit() {
+  state.walkDraft = { purpose: state.walkDraft.purpose, place: '', memo: '', editingId: null };
+  renderAll();
+}
+
+function deleteWalkEntry(dateStr, walkId) {
+  if (!state.walks[dateStr]) return;
+  state.walks[dateStr] = state.walks[dateStr].filter(w => w.id !== walkId);
+  if (state.walks[dateStr].length === 0) delete state.walks[dateStr];
+  if (state.walkDraft.editingId === walkId) state.walkDraft.editingId = null;
+  saveState();
+  renderAll();
+  showToast('산책 기록이 삭제되었습니다');
+}
+
+function selectWalkCalendarDay(dKey) {
+  state.walkDate = dKey;
+  state.walkDraft.editingId = null;
+  renderAll();
+}
+
+function shiftWalkCal(delta) {
+  let m = state.walkCal.month + delta;
+  let y = state.walkCal.year;
+  if (m < 0) { m = 11; y--; }
+  else if (m > 11) { m = 0; y++; }
+  state.walkCal = { year: y, month: m };
+  renderAll();
+}
+
+/**
+ * ============================================================================
+ * 10. CATEGORY 5: 감사 (3 DAILY ITEMS, ~30 PRESET CHIPS, GRATITUDE CAL)
+ * ============================================================================
+ */
+function renderGratitudeView() {
+  const dateStr = state.gratitudeDate;
+  const items = state.gratitudes[dateStr] || ['', '', ''];
+  const g0 = items[0] || '';
+  const g1 = items[1] || '';
+  const g2 = items[2] || '';
+  const { year, month } = state.gratitudeCal;
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+  const formCard = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">🙏 오늘의 감사 3가지</h3>
+          <p class="text-[11px] text-slate-500">소소하지만 확실한 행복을 단문으로 남겨보세요.</p>
+        </div>
+        <span class="text-[11px] font-bold text-slate-400">${dateStr}</span>
+      </div>
+
+      <div class="space-y-2">
+        ${[0, 1, 2].map(idx => {
+          const val = items[idx] || '';
+          const isTarget = state.activeGratitudeSlot === idx;
+          return `
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="state.activeGratitudeSlot = ${idx}; renderAll();"
+                class="px-2 py-2 rounded-xl text-[11px] font-extrabold border shrink-0 transition ${isTarget ? 'bg-orange-500 text-white border-orange-500' : 'bg-slate-100 text-slate-600 border-slate-200'}"
+                title="프리셋 클릭 시 입력될 칸 선택">
+                감사 ${idx + 1}
+              </button>
+              <input type="text" id="gratInput_${idx}" value="${escapeHtml(val)}"
+                onfocus="state.activeGratitudeSlot = ${idx};"
+                placeholder="감사하는 마음 ${idx + 1}번째를 입력하세요"
+                class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-orange-500 focus:bg-white" />
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <button type="button" onclick="saveGratitudeRecord()"
+          class="col-span-2 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+          감사 기록 저장/수정
+        </button>
+        <button type="button" onclick="deleteGratitudeRecord('${dateStr}')"
+          class="py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-extrabold transition">
+          삭제
+        </button>
+      </div>
+
+      <!-- 30 Gratitude Presets -->
+      <div class="pt-3 border-t border-slate-100 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-800">💛 자주 쓰는 감사 문구 (${state.gratitudePresets.length}가지)</span>
+          <span class="text-[10px] font-bold text-orange-600">[감사 ${state.activeGratitudeSlot + 1}] 칸에 입력</span>
+        </div>
+
+        <div class="flex gap-1.5">
+          <input type="text" id="newGratPresetInput" placeholder="새 감사 프리셋 문구 추가..."
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); addGratitudePreset(); }"
+            class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-medium focus:outline-none focus:border-orange-500" />
+          <button type="button" onclick="addGratitudePreset()"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-[11px] font-bold shrink-0">
+            문구추가
+          </button>
+        </div>
+
+        <div class="max-h-40 overflow-y-auto pr-0.5 flex flex-wrap gap-1.5 pt-1">
+          ${state.gratitudePresets.map((preset, pIdx) => `
+            <div class="inline-flex items-center rounded-xl bg-amber-50/80 border border-amber-200/80 overflow-hidden">
+              <button type="button" onclick="applyGratitudePreset(${pIdx})"
+                class="px-2.5 py-1 text-[11px] font-semibold text-amber-950 hover:bg-amber-100 text-left">
+                ${escapeHtml(preset)}
+              </button>
+              <button type="button" onclick="removeGratitudePreset(${pIdx})"
+                class="px-1.5 py-1 text-[10px] text-amber-700/60 hover:text-rose-600 font-bold" title="문구 삭제">
+                ×
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Gratitude Pictogram Monthly Calendar
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+
+  for (let i = 0; i < firstDow; i++) {
+    cells.push(`<div class="min-h-[58px] rounded-xl bg-slate-50/50"></div>`);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dKey = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+    const list = (state.gratitudes[dKey] || []).filter(s => s && s.trim() !== '');
+    const isSelected = state.gratitudeDate === dKey;
+
+    cells.push(`
+      <button type="button" onclick="selectGratitudeCalendarDay('${dKey}')"
+        class="min-h-[58px] rounded-xl border p-1 flex flex-col justify-between items-center transition ${isSelected ? 'border-orange-500 bg-orange-50 ring-1 ring-orange-500' : 'border-slate-100 bg-white hover:bg-slate-50'}">
+        <span class="w-full text-left px-0.5 text-[10px] font-extrabold text-slate-700">${day}</span>
+        ${list.length > 0 ? `
+          <span class="text-base leading-none" title="감사 ${list.length}가지 기록됨">🙏</span>
+          <span class="text-[9px] font-extrabold text-orange-700">${list.length}가지</span>
+        ` : `<span class="h-6"></span>`}
+      </button>
+    `);
+  }
+
+  const calCard = `
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="shiftGratitudeCal(-1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">◀</button>
+        <h3 class="text-sm font-extrabold text-slate-900">📅 ${year}년 ${month + 1}월 감사 달력</h3>
+        <button type="button" onclick="shiftGratitudeCal(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">▶</button>
+      </div>
+      <div class="text-[10px] text-slate-500 flex items-center justify-between px-1">
+        <span>감사 기록일 🙏 픽토그램 표시</span>
+        <span>날짜 클릭 시 조회·수정·삭제</span>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400">
+        <div class="text-rose-500">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-sky-500">토</div>
+      </div>
+      <div class="grid grid-cols-7 gap-1">${cells.join('')}</div>
+    </div>
+  `;
+
+  return `
+    <div>
+      <h2 class="text-lg font-extrabold text-slate-900">🙏 매일 감사 기록</h2>
+      <p class="text-xs text-slate-500">하루 3가지 감사를 기록하고 30가지 문구 프리셋으로 빠르게 입력하세요.</p>
+    </div>
+
+    ${renderDateNavigator(dateStr, 'prevGratitudeDate', 'todayGratitudeDate', 'nextGratitudeDate')}
+
+    ${state.isIpadView ? `
+      <div class="grid grid-cols-12 gap-4 items-start">
+        <div class="col-span-6">${formCard}</div>
+        <div class="col-span-6">${calCard}</div>
+      </div>
+    ` : `
+      <div class="space-y-4">
+        ${formCard}
+        ${calCard}
+      </div>
+    `}
+  `;
+}
+
+function prevGratitudeDate() {
+  state.gratitudeDate = shiftDateStr(state.gratitudeDate, -1);
+  const [y, m] = state.gratitudeDate.split('-').map(Number);
+  state.gratitudeCal = { year: y, month: m - 1 };
+  renderAll();
+}
+function nextGratitudeDate() {
+  state.gratitudeDate = shiftDateStr(state.gratitudeDate, 1);
+  const [y, m] = state.gratitudeDate.split('-').map(Number);
+  state.gratitudeCal = { year: y, month: m - 1 };
+  renderAll();
+}
+function todayGratitudeDate() {
+  state.gratitudeDate = getTodayStr();
+  const [y, m] = state.gratitudeDate.split('-').map(Number);
+  state.gratitudeCal = { year: y, month: m - 1 };
+  renderAll();
+}
+
+function collectCurrentGratitudeInputs() {
+  return [0, 1, 2].map(idx => (document.getElementById(`gratInput_${idx}`)?.value || '').trim());
+}
+
+function applyGratitudePreset(presetIdx) {
+  const text = state.gratitudePresets[presetIdx];
+  if (!text) return;
+  const current = collectCurrentGratitudeInputs();
+  const slot = state.activeGratitudeSlot;
+  current[slot] = text;
+  state.gratitudes[state.gratitudeDate] = current;
+  saveState();
+  renderAll();
+  showToast(`감사 ${slot + 1}칸에 문구가 입력되었습니다 🙏`);
+}
+
+function addGratitudePreset() {
+  const input = document.getElementById('newGratPresetInput');
+  const val = (input?.value || '').trim();
+  if (!val) {
+    showToast('추가할 감사 문구를 입력해 주세요!');
+    return;
+  }
+  if (!state.gratitudePresets.includes(val)) {
+    state.gratitudePresets.unshift(val);
+    saveState();
+  }
+  renderAll();
+  showToast('새 감사 프리셋이 추가되었습니다');
+}
+
+function removeGratitudePreset(presetIdx) {
+  state.gratitudePresets.splice(presetIdx, 1);
+  saveState();
+  renderAll();
+}
+
+function saveGratitudeRecord() {
+  const vals = collectCurrentGratitudeInputs();
+  const nonEmpty = vals.filter(Boolean);
+  if (nonEmpty.length === 0) {
+    delete state.gratitudes[state.gratitudeDate];
+    saveState();
+    renderAll();
+    showToast('감사 내용이 비어 기록이 삭제되었습니다');
+    return;
+  }
+
+  state.gratitudes[state.gratitudeDate] = vals;
+  saveState();
+  renderAll();
+  showToast(`${state.gratitudeDate} 감사 기록(${nonEmpty.length}가지) 저장 완료!`);
+}
+
+function deleteGratitudeRecord(dateStr) {
+  if (!state.gratitudes[dateStr]) {
+    showToast('삭제할 감사 기록이 없습니다');
+    return;
+  }
+  delete state.gratitudes[dateStr];
+  saveState();
+  renderAll();
+  showToast(`${dateStr} 감사 기록이 삭제되었습니다`);
+}
+
+function selectGratitudeCalendarDay(dKey) {
+  state.gratitudeDate = dKey;
+  renderAll();
+}
+
+function shiftGratitudeCal(delta) {
+  let m = state.gratitudeCal.month + delta;
+  let y = state.gratitudeCal.year;
+  if (m < 0) { m = 11; y--; }
+  else if (m > 11) { m = 0; y++; }
+  state.gratitudeCal = { year: y, month: m };
+  renderAll();
+}
+
+/**
+ * ============================================================================
+ * 11. CATEGORY 6: 설정 (GOOGLE DRIVE API BACKUP/RESTORE + LOCAL JSON)
+ * ============================================================================
+ */
+let tokenClient = null;
+
+function isDriveConnected() {
+  return !!state.gdrive.accessToken && Date.now() < state.gdrive.tokenExpiry;
+}
+
+function updateDriveStatusUI() {
+  const connected = isDriveConnected();
+  const statusEl = document.getElementById('headerDriveStatus');
+  const dotEl = document.getElementById('sidebarDriveDot');
+  const textEl = document.getElementById('sidebarDriveText');
+
+  if (statusEl) {
+    statusEl.textContent = state.gdrive.isSyncing ? '동기화중' : (connected ? '연결됨' : '저장');
+  }
+  if (dotEl) {
+    dotEl.className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-500' : 'bg-slate-300'}`;
+  }
+  if (textEl) {
+    textEl.textContent = connected
+      ? (state.gdrive.lastSyncedAt ? `최근 저장: ${state.gdrive.lastSyncedAt}` : '연결됨 · 원클릭 저장 가능')
+      : '설정 탭에서 Client ID 연결 후 사용';
+  }
+}
+
+function connectGoogleDrive(onSuccess) {
+  const clientId = (state.gdrive.clientId || '').trim();
+  if (!clientId) {
+    showToast('먼저 Google OAuth Client ID를 입력해 주세요!');
+    switchTab('settings');
+    return;
+  }
+  if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+    showToast('Google 인증 모듈을 불러오는 중입니다. 잠시 후 다시 시도하세요.');
+    return;
+  }
+
+  try {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: (resp) => {
+        if (resp.error) {
+          showToast('Google Drive 로그인 오류: ' + resp.error);
+          return;
+        }
+        state.gdrive.accessToken = resp.access_token;
+        state.gdrive.tokenExpiry = Date.now() + ((resp.expires_in || 3500) * 1000);
+        updateDriveStatusUI();
+        showToast('Google Drive 연결 완료! ☁️');
+        if (typeof onSuccess === 'function') onSuccess();
+        else renderAll();
+      },
+    });
+    tokenClient.requestAccessToken({ prompt: isDriveConnected() ? '' : 'consent' });
+  } catch (err) {
+    showToast('Client ID를 확인해 주세요');
+  }
+}
+
+function quickGoogleDriveSync() {
+  if (!isDriveConnected()) {
+    connectGoogleDrive(() => uploadToGoogleDrive());
+    return;
+  }
+  uploadToGoogleDrive();
+}
+
+async function uploadToGoogleDrive() {
+  if (!isDriveConnected()) {
+    connectGoogleDrive(() => uploadToGoogleDrive());
+    return;
+  }
+
+  state.gdrive.isSyncing = true;
+  updateDriveStatusUI();
+
+  const fileName = 'soso_haru_backup.json';
+  const jsonContent = JSON.stringify(getSerializableData(), null, 2);
+
+  try {
+    let targetFileId = state.gdrive.fileId;
+    if (!targetFileId) {
+      const q = encodeURIComponent(`name='${fileName}' and trashed=false`);
+      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+        headers: { Authorization: `Bearer ${state.gdrive.accessToken}` },
+      });
+      const searchData = await searchRes.json();
+      if (searchData.files && searchData.files.length > 0) {
+        targetFileId = searchData.files[0].id;
+      }
+    }
+
+    const boundary = '-------soso_haru_drive_boundary_98765';
+    const metadata = { name: fileName, mimeType: 'application/json' };
+    const body =
+      `--${boundary}\r\n` +
+      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+      `${JSON.stringify(metadata)}\r\n` +
+      `--${boundary}\r\n` +
+      `Content-Type: application/json\r\n\r\n` +
+      `${jsonContent}\r\n` +
+      `--${boundary}--`;
+
+    const url = targetFileId
+      ? `https://www.googleapis.com/upload/drive/v3/files/${targetFileId}?uploadType=multipart`
+      : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+    const method = targetFileId ? 'PATCH' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${state.gdrive.accessToken}`,
+        'Content-Type': `multipart/related; boundary=${boundary}`,
+      },
+      body,
+    });
+
+    if (!res.ok) throw new Error('Drive upload failed');
+    const saved = await res.json();
+
+    state.gdrive.fileId = saved.id;
+    const now = new Date();
+    state.gdrive.lastSyncedAt = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    saveState();
+    showToast('Google Drive에 백업 완료! ☁️✅');
+  } catch (e) {
+    console.error(e);
+    showToast('Google Drive 업로드 중 오류가 발생했습니다');
+  } finally {
+    state.gdrive.isSyncing = false;
+    updateDriveStatusUI();
+    renderAll();
+  }
+}
+
+async function restoreFromGoogleDrive() {
+  if (!isDriveConnected()) {
+    connectGoogleDrive(() => restoreFromGoogleDrive());
+    return;
+  }
+
+  state.gdrive.isSyncing = true;
+  updateDriveStatusUI();
+
+  try {
+    let targetFileId = state.gdrive.fileId;
+    if (!targetFileId) {
+      const q = encodeURIComponent(`name='soso_haru_backup.json' and trashed=false`);
+      const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${state.gdrive.accessToken}` },
+      });
+      const listData = await listRes.json();
+      if (!listData.files || listData.files.length === 0) {
+        showToast('Google Drive에서 soso_haru_backup.json 파일을 찾지 못했습니다');
+        return;
+      }
+      targetFileId = listData.files[0].id;
+    }
+
+    const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${targetFileId}?alt=media`, {
+      headers: { Authorization: `Bearer ${state.gdrive.accessToken}` },
+    });
+    if (!fileRes.ok) throw new Error('Drive download failed');
+
+    const parsed = await fileRes.json();
+    applySnapshotData(parsed, true);
+    state.gdrive.fileId = targetFileId;
+    const now = new Date();
+    state.gdrive.lastSyncedAt = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    saveState();
+    showToast('Google Drive에서 데이터를 복구했습니다! 🎉');
+  } catch (e) {
+    console.error(e);
+    showToast('Google Drive 불러오기 중 오류가 발생했습니다');
+  } finally {
+    state.gdrive.isSyncing = false;
+    updateDriveStatusUI();
+    renderAll();
+  }
+}
+
+function downloadLocalBackup() {
+  const blob = new Blob([JSON.stringify(getSerializableData(), null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `soso_haru_backup_${getTodayStr().replace(/-/g, '')}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('로컬 백업 파일이 다운로드되었습니다 💾');
+}
+
+function restoreLocalBackup(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      applySnapshotData(parsed, true);
+      renderAll();
+      showToast('백업 파일에서 데이터가 복구되었습니다! 🎉');
+    } catch (err) {
+      showToast('올바른 백업 JSON 파일이 아닙니다');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function loadSampleDataReset() {
+  applySnapshotData(createInitialSampleData(), true);
+  renderAll();
+  showToast('샘플 데이터가 채워졌습니다');
+}
+
+function clearAllDataReset() {
+  applySnapshotData({
+    routines: [],
+    routineChecks: {},
+    weights: {},
+    exercises: {},
+    walks: {},
+    walkPlaces: { '커피': [], '식사': [], '경치': [], '구경': [], '생각': [] },
+    gratitudes: {},
+    gratitudePresets: [...DEFAULT_GRATITUDE_PRESETS],
+  }, true);
+  renderAll();
+  showToast('모든 기록 데이터가 초기화되었습니다');
+}
+
+function renderSettingsView() {
+  const connected = isDriveConnected();
+  return `
+    <div>
+      <h2 class="text-lg font-extrabold text-slate-900">⚙️ 설정 &amp; Google Drive 백업</h2>
+      <p class="text-xs text-slate-500">Google Drive 원클릭 클라우드 저장·불러오기 및 로컬 파일 관리를 지원합니다.</p>
+    </div>
+
+    <!-- Google Drive Card -->
+    <div class="bg-white rounded-2xl p-4 border-2 border-sky-200 shadow-2xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">☁️</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Google Drive 원클릭 동기화</h3>
+            <p class="text-[11px] text-slate-500">파일명: <code class="bg-slate-100 px-1 rounded">soso_haru_backup.json</code> (drive.file 권한)</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${connected ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+          ${connected ? '연결됨' : '미연결'}
+        </span>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-[11px] font-bold text-slate-600">Google Cloud OAuth 2.0 클라이언트 ID</label>
+        <div class="flex gap-1.5">
+          <input type="text" value="${escapeHtml(state.gdrive.clientId)}"
+            onchange="state.gdrive.clientId = this.value.trim(); saveState(); showToast('Client ID가 저장되었습니다');"
+            placeholder="xxxx.apps.googleusercontent.com"
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-sky-500" />
+          <button type="button" onclick="connectGoogleDrive()"
+            class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shrink-0">
+            ${connected ? '재인증' : '로그인'}
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="uploadToGoogleDrive()"
+          class="py-3 px-3 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white text-xs font-extrabold shadow-xs transition">
+          ☁️ 드라이브에 저장
+        </button>
+        <button type="button" onclick="restoreFromGoogleDrive()"
+          class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">
+          📥 드라이브 불러오기
+        </button>
+      </div>
+
+      <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+        <span>${state.gdrive.lastSyncedAt ? `최근 클라우드 동기화: <strong class="text-slate-800">${state.gdrive.lastSyncedAt}</strong>` : '아직 클라우드 저장 이력이 없습니다.'}</span>
+      </div>
+    </div>
+
+    <!-- Local JSON Backup & Restore -->
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3">
+      <div>
+        <h3 class="text-sm font-extrabold text-slate-900">💾 로컬 파일 백업 · 복구</h3>
+        <p class="text-[11px] text-slate-500">브라우저 저장소 외에 JSON 파일로 직접 내보내거나 불러올 수 있습니다.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="downloadLocalBackup()"
+          class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition">
+          ⬇️ 백업 파일 저장
+        </button>
+        <label class="py-3 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold text-center cursor-pointer transition">
+          ⬆️ 백업 파일 복구
+          <input type="file" accept=".json" onchange="restoreLocalBackup(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Sample & Reset -->
+    <div class="bg-white rounded-2xl p-4 border border-[#E7E2DA] shadow-2xs space-y-3">
+      <div>
+        <h3 class="text-sm font-extrabold text-slate-900">🧪 데이터 관리</h3>
+        <p class="text-[11px] text-slate-500">테스트용 샘플 데이터를 채우거나 전체 기록을 초기화할 수 있습니다.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="loadSampleDataReset()"
+          class="py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold transition">
+          샘플 데이터 채우기
+        </button>
+        <button type="button" onclick="clearAllDataReset()"
+          class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+          전체 기록 초기화
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * ============================================================================
+ * 12. MAIN RENDER LOOP & INITIALIZATION
+ * ============================================================================
+ */
+function renderAll() {
+  renderNav();
+  const main = document.getElementById('mainContent');
+
+  switch (state.activeTab) {
+    case 'routine':
+      main.innerHTML = renderRoutineView();
+      break;
+    case 'weight':
+      main.innerHTML = renderWeightView();
+      break;
+    case 'exercise':
+      main.innerHTML = renderExerciseView();
+      break;
+    case 'walk':
+      main.innerHTML = renderWalkView();
+      break;
+    case 'gratitude':
+      main.innerHTML = renderGratitudeView();
+      break;
+    case 'settings':
+      main.innerHTML = renderSettingsView();
+      break;
+    default:
+      main.innerHTML = renderRoutineView();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeModeSelectOverlay();
+  }
+});
+
+window.onload = function() {
+  loadState();
+  applyExplicitLayout();
+  renderAll();
+};
+</script>
+</body>
+</html>
